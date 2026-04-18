@@ -1,12 +1,13 @@
 package kr.ac.hansung.cse.repository;
 
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Repository;
+
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import kr.ac.hansung.cse.model.Category;
-import org.springframework.stereotype.Repository;
-
-import java.util.List;
-import java.util.Optional;
 
 @Repository
 public class CategoryRepository {
@@ -45,6 +46,22 @@ public class CategoryRepository {
                 .setParameter("id", id)
                 .getResultList();
         return result.isEmpty() ? Optional.empty() : Optional.of(result.get(0));
+    }
+
+// 삭제 전 연결 상품 수 확인 (COUNT 쿼리)
+    public long countProductsByCategoryId(Long categoryId) {
+        Long count = em.createQuery(
+                        "SELECT COUNT(p) FROM Product p WHERE p.category.id = :id", Long.class)
+                .setParameter("id", categoryId)
+                .getSingleResult();
+        return count == null ? 0L : count;
+    }
+
+    public void delete(Long id) {
+        Category c = em.find(Category.class, id);
+        if (c != null) {
+            em.remove(c);
+        }
     }
 }
 
