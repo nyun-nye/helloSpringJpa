@@ -68,6 +68,17 @@ public class GlobalExceptionHandler {
         return "error"; // → /WEB-INF/views/error.html
     }
 
+    @ExceptionHandler(DuplicateCategoryException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public String handleDuplicateCategory(DuplicateCategoryException ex, Model model) {
+        addAssignmentFooter(model);
+        model.addAttribute("errorCode", "400");
+        model.addAttribute("errorTitle", "카테고리 중복");
+        model.addAttribute("errorMessage", ex.getMessage());
+        model.addAttribute("errorDetail", "다른 이름으로 등록해 주세요.");
+        return "error";
+    }
+
     /**
      * ─────────────────────────────────────────────────────────────────
      * 400 Bad Request: 잘못된 입력값
